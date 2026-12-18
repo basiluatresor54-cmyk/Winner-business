@@ -12,7 +12,8 @@ Chaque amélioration est écrite à part ici, puis ajoutée à la fin de `index.
 | `photos.js` + `vitrine_gerant.sql` | Photos rangées dans le stockage en ligne (données plus légères) |
 | `todo.js` | Accueil « À faire aujourd'hui » |
 | `pw.js` + `pw.sql` | Mot de passe oublié : code de secours du patron, demandes de l'équipe |
-| `help.js` | Aide « ? » sur chaque écran, loupe en haut |
+| `help.js` | Aide « ? » sur chaque écran (questions + recherche + vidéos YouTube), loupe en haut |
+| `formation.js` | Formation : les 32 vidéos de la chaîne, étape par étape, avec progression |
 | `excel.js` + `errlog.sql` | Sauvegarde Excel (plusieurs feuilles), journal des erreurs |
 | `tidy.py` | Rangement : même résultat, affichage plus rapide |
 | `*_apply.py` | Scripts qui ajoutent chaque morceau dans `index.html` |
