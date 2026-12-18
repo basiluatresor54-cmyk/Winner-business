@@ -34,11 +34,12 @@
     if(!k) return null; return {k, days, u, recent:u.last_relance && ago(u.last_relance) < 3}; }
   const ORDER = ['essai_fin', 'expire', 'jamais', 'pas_vente', 'arret', 'renouv'];
   const relList = () => (ADM.shops || []).map(s => ({s, d:diag(s)})).filter(x => x.d).sort((a, b) => (a.d.recent - b.d.recent) || (ORDER.indexOf(a.d.k) - ORDER.indexOf(b.d.k)));
+  const blockedAt = u => !num(u.n_products) ? 'mettre ses produits' : !num(u.n_ventes) ? (num(u.n_livreurs) ? 'enregistrer sa première vente' : 'ajouter un livreur ou faire sa première vente') : '';
   const relMsg = (s, d) => fill(REL[d.k].m.replace('{video}', YT(VID[REL[d.k].v])), Object.assign({}, s, {_days:d.days}));
   A.relances = async () => { if(!ONLINE.admin) return; sheet('Clients à relancer', '<p class="note">Chargement…</p>'); await loadUse(true);
     const L = relList(); const row = ({s, d}) => { const u = d.u, R = REL[d.k];
       return `<div class="it relIt" style="flex-direction:column;align-items:stretch;gap:6px;${d.recent ? 'opacity:.6' : ''}"><div style="display:flex;gap:8px;align-items:center"><span class="tdDot ${R.c}"></span><b style="flex:1">${esc(s.name)}</b><span class="note">${esc(s.owner_name || '')}</span></div>
-        <div style="font-weight:700;font-size:14px">${esc(R.t)}${d.days !== null ? ' · ' + d.days + ' j' : ''}</div>
+        <div style="font-weight:700;font-size:14px">${esc(R.t)}${d.days !== null ? ' · ' + d.days + ' j' : ''}</div>${blockedAt(u) ? `<div style="font-size:13.5px">Bloqué à : <b>${esc(blockedAt(u))}</b></div>` : ''}
         <div class="note">${num(u.n_products)} produit(s) · ${num(u.n_ventes)} vente(s) · ${num(u.n_livreurs)} livreur(s) · inscrit le ${esc(dAbs(String(s.created_at).slice(0, 10)))}${u.owner_last_login ? ' · dernière connexion ' + (ago(u.owner_last_login) ? 'il y a ' + ago(u.owner_last_login) + ' j' : "aujourd'hui") : ''}${u.last_relance ? ' · relancé il y a ' + ago(u.last_relance) + ' j (' + num(u.n_relances) + ' fois)' : ''}</div>
         <div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap">${s.owner_phone ? `<a class="btn sm" href="tel:+${esc(String(s.owner_phone).replace(/\D/g, ''))}">Appeler</a><a class="btn sm wa relWa" href="${waTo(s.owner_phone, relMsg(s, d))}" target="_blank" rel="noopener" data-shop="${s.id}" data-k="${d.k}">${ico('wa')} Relancer</a>` : '<span class="note">Pas de numéro</span>'}<button class="btn sm" data-a="relok:${s.id}|${d.k}">Noter relancé</button></div></div>`; };
     $('#shb').innerHTML = `<p class="note" style="margin-bottom:8px">Les clients qui ont créé leur compte mais n'arrivent pas à utiliser l'application, et ceux à ne pas perdre. Le message est déjà écrit, avec la bonne vidéo.</p>
@@ -106,6 +107,7 @@
 
   /* ===== 4) Le client qui n'arrive pas à commencer : aide sur son accueil ===== */
   (window.__todoExtra = window.__todoExtra || []).push(() => { if(!ONLINE.shop || !['proprietaire', 'gerant'].includes(ONLINE.role)) return [];
+    if(typeof window.__begOn === 'function' && document.getElementById('onbNew')) return []; // déjà guidé par « Vos premiers pas »
     if(S.moves.some(m => m.type === 'vente' || m.type === 'cmd')) return [];
     const noProd = !S.products.length, fi = (window.__formation || []).findIndex(v => v.id === (noProd ? VID.produits : VID.vente));
     return [{p:1, c:'b', t:noProd ? 'Commencez : ajoutez vos produits' : 'Faites votre première vente', d:noProd ? 'Une courte vidéo vous montre comment faire, étape par étape.' : 'Vos produits sont prêts. La vidéo vous montre comment enregistrer une vente.', a:[[fi >= 0 ? 'fmplay:' + fi : 'formation', 'Voir la vidéo'], ['helpme', "Besoin d'aide"]]}]; });
