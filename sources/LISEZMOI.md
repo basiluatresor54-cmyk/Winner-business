@@ -15,6 +15,7 @@ Chaque amélioration est écrite à part ici, puis ajoutée à la fin de `index.
 | `help.js` | Aide « ? » sur chaque écran (questions + recherche + vidéos YouTube), loupe en haut |
 | `formation.js` | Formation : les 32 vidéos de la chaîne, étape par étape, avec progression |
 | `excel.js` + `errlog.sql` | Sauvegarde Excel (plusieurs feuilles), journal des erreurs |
+| `marketing.js` + `marketing.sql` | Clients à relancer, messages à mes clients, annonce dans l'app (Admin) ; aide au démarrage ; « Faire ma pub » pour les vendeurs |
 | `tidy.py` | Rangement : même résultat, affichage plus rapide |
 | `*_apply.py` | Scripts qui ajoutent chaque morceau dans `index.html` |
 
