@@ -43,7 +43,7 @@
     keys.forEach(k => { const L = (S.settings.cmsg[k] || []).concat([{d, h, t:label}]); S.settings.cmsg[k] = L.slice(-8); }); save(); };
   const sentToday = (key, label) => logOf(key).some(x => x.d === today() && x.t === label);
   const recentMsg = key => logOf(key).some(x => x.d >= addDays(today(), -1));
-  const isOut = key => !!((S.settings.optout || {})[key]);
+  const isOut = key => !!((S.settings.optout || {})[key]) || !!(window.MK_OUT && window.MK_OUT(key));
   const RESP = [['ok', 'Satisfait'], ['ko', 'Pas satisfait'], ['none', 'Pas de réponse'], ['reco', 'A recommandé']];
 
   // --- Groupes automatiques de clients
@@ -333,7 +333,7 @@
         <div class="card" style="margin-bottom:12px"><b>Notes privées</b><p class="note" style="margin:2px 0 6px">Visibles seulement dans l'application. Ex : cheveux défrisés, préfère être livrée après 17 h.</p><textarea id="cNote" style="min-height:70px" maxlength="400">${esc((S.settings.cnote || {})[key] || '')}</textarea></div>
         <label class="f" style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input type="checkbox" id="cOut" ${isOut(key) ? 'checked' : ''} style="width:auto"><span>Ne plus envoyer de messages à ce client (il l'a demandé)</span></label>`);
       const n = $('#cNote'); if(n) n.oninput = () => { S.settings.cnote = S.settings.cnote || {}; const v = n.value.trim(); if(v) S.settings.cnote[key] = v; else delete S.settings.cnote[key]; clearTimeout(noteT); noteT = setTimeout(() => save(), 800); };
-      const o = $('#cOut'); if(o) o.onchange = () => A.optout(ek);
+      const o = $('#cOut'); if(o && window.MK_OUT && window.MK_OUT(key)){ o.disabled = true; o.parentElement.insertAdjacentHTML('afterend', '<p class="note" id="mkOutNote" style="margin:-6px 0 12px">Désabonnement noté dans BASILUA Marketing. Il se change là-bas, sur la fiche du client.</p>'); } if(o) o.onchange = () => A.optout(ek);
     }catch(e){ console.error(e); } return out; };
 
   // --- Accueil : suivis du jour, clients pas satisfaits, rendez-vous
